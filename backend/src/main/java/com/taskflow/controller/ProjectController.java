@@ -1,0 +1,55 @@
+package com.taskflow.controller;
+
+import com.taskflow.dto.ProjectRequest;
+import com.taskflow.dto.ProjectResponse;
+import com.taskflow.service.ProjectService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/projects")
+@RequiredArgsConstructor
+@Tag(name = "Projects", description = "Project CRUD endpoints")
+@CrossOrigin(origins = "*")
+public class ProjectController {
+
+    private final ProjectService projectService;
+
+    @GetMapping
+    @Operation(summary = "List all projects")
+    public ResponseEntity<List<ProjectResponse>> getAllProjects() {
+        return ResponseEntity.ok(projectService.getAllProjects());
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a project by ID")
+    public ResponseEntity<ProjectResponse> getProject(@PathVariable Long id) {
+        return ResponseEntity.ok(projectService.getProject(id));
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a project")
+    public ResponseEntity<ProjectResponse> createProject(@Valid @RequestBody ProjectRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(projectService.createProject(req));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update a project")
+    public ResponseEntity<ProjectResponse> updateProject(@PathVariable Long id, @Valid @RequestBody ProjectRequest req) {
+        return ResponseEntity.ok(projectService.updateProject(id, req));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a project and its tasks")
+    public ResponseEntity<Void> deleteProject(@PathVariable Long id) {
+        projectService.deleteProject(id);
+        return ResponseEntity.noContent().build();
+    }
+}
